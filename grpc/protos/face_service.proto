@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package facelab;
+
+// FaceLabService — gRPC interface for the distributed image-processing system.
+//
+// The client uses gRPC to:
+//   1. Submit a batch of images → uploaded to Blob Storage + DB rows created
+//   2. Poll the status of a request → aggregated + per-image FSM states
+//   3. Fetch the result of an image → Face detection + translation
+service FaceLabService {
+
+  // Submit a batch of images for processing.
+  // Returns a request_id and one image_id per uploaded image.
+  rpc SubmitRequest (SubmitRequestInput) returns (SubmitRequestOutput);
+
+  // Get the status of a previously submitted request.
+  rpc GetRequestStatus (RequestIdInput) returns (RequestStatusOutput);
+
+  // Get the detection result of a single image.
+  rpc GetImageResult (ImageIdInput) returns (ImageResultOutput);
+}
+
+// ---------- SubmitRequest ----------
+
+message SubmitRequestInput {
+  string user_id = 1;
+  repeated bytes images = 2;          // raw image bytes (one per image)
+  repeated string filenames = 3;      // original filenames (parallel array)
+}
+
+message SubmitRequestOutput {
+  string request_id = 1;
+  repeated string image_ids = 2;
+  string status = 3;
+}
+
+// ---------- GetRequestStatus ----------
+
+message RequestIdInput {
+  string request_id = 1;
+}
+
+message RequestStatusOutput {
+  string request_id = 1;
+  string user_id = 2;
+  string status = 3;
+  int32 total = 4;
+  int32 completed = 5;
+  int32 failed = 6;
+  repeated ImageState images = 7;
+}
+
+message ImageState {
+  string image_id = 1;
+  string filename = 2;
+  string state = 3;
+  int32 attempts = 4;
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+// ---------- GetImageResult ----------
+
+message ImageIdInput {
+  string image_id = 1;
+}
+
+message ImageResultOutput {
+  string image_id = 1;
+  string filename = 2;
+  string state = 3;
+  string result_json = 4;   // JSON-serialized list of face results (with _ro translations)
+  string error = 5;
+}

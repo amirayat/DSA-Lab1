@@ -1,0 +1,22 @@
+# Local secrets and settings
+.env
+.env.*
+!.env.example
+local.settings.json
+
+# Python environments, bytecode, and test output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage*
+htmlcov/
+
+# Azure Functions build output
+bin/
+obj/
+.python_packages/
+
+# Archives
+*.zip
